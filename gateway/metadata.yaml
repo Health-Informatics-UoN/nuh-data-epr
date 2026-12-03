@@ -17,7 +17,7 @@ summary:
     through the pseudonymised NHS number.
   contactPoint: andy.rae@nottingham.ac.uk
   populationSize: 2100000
-  doiName: 10.5281/zenodo.20645163
+  doiName: 10.5281/zenodo.24781847
   keywords:
     - electronic patient record
     - EPR
@@ -32,7 +32,7 @@ documentation:
     tables. The core demographics table has one row per patient, with the pseudonymised
     NHS number, first-of-month date of birth, deceased flag and date of death, sex, gender
     identity, administrative gender, ethnicity, marital status, religion, nationality and
-    Lower Layer Super Output Area.The full data dictionary is at
+    Lower Layer Super Output Area. The full data dictionary is at
     https://health-informatics-uon.github.io/nuh-data-epr/. Access requires a data access
     request.
 
@@ -52,7 +52,7 @@ provenance:
         subTypes: [Ethnicity, Marital status, Religion]
   temporal:
     publishingFrequency: Continuous
-    startDate: 2020-01-01
+    startDate: "2020-01-01"
     # No endDate for an ongoing dataset: HDRUK allows "CONTINUOUS", but the Gateway's
     # translation (TRASER, to GWDM 2.2) rejects it.
     timeLag: 2-4 weeks
