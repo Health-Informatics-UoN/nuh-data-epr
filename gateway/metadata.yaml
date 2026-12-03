@@ -1,0 +1,72 @@
+# Catalogue fields for the HDR UK Health Data Research Gateway, in HDRUK 4.1.0 shape.
+# The structural metadata (tables, columns, permitted values) is generated from
+# schemas/epr.yaml, so it isn't repeated here. The publish tool also fills identifier,
+# version (the release version), issued, modified, revisions and summary.dataCustodian.
+#
+# Everything here is public once published, including as a DRAFT (readable by ID).
+# Field guidance: https://github.com/HDRUK/schemata-2/tree/master/hdr_schemata/models/HDRUK/4.1.0
+#
+# Values that start with TODO fail the Gateway check. Replace them before the first release.
+# When you add a table, add it to documentation.description and check datasetType below.
+
+summary:
+  title: NUH Electronic Patient Record Dataset (EPR)
+  abstract: >-
+    Core patient-level data from the electronic patient record at Nottingham University
+    Hospitals NHS Trust, starting with patient demographics. The tables link to each other
+    through the pseudonymised NHS number.
+  contactPoint: andy.rae@nottingham.ac.uk
+  populationSize: 2100000
+  doiName: 10.5281/zenodo.20645163
+  keywords:
+    - electronic patient record
+    - EPR
+    - demographics
+    - NHS
+    - Nottingham
+    - clinical
+
+documentation:
+  description: >-
+    A pseudonymised research view of core electronic patient record data, made of linked
+    tables. The core demographics table has one row per patient, with the pseudonymised
+    NHS number, first-of-month date of birth, deceased flag and date of death, sex, gender
+    identity, administrative gender, ethnicity, marital status, religion, nationality and
+    Lower Layer Super Output Area.The full data dictionary is at
+    https://health-informatics-uon.github.io/nuh-data-epr/. Access requires a data access
+    request.
+
+coverage:
+  spatial: Nottinghamshire, England
+  # typicalAgeRangeMin / typicalAgeRangeMax: add once the age range is confirmed.
+
+provenance:
+  origin:
+    purpose: [Care, Administrative]
+    source: [EPR]
+    collectionSource:
+      - Secondary care - In-patients
+      - Secondary care - Outpatients
+    datasetType:
+      - name: Socioeconomic
+        subTypes: [Ethnicity, Marital status, Religion]
+  temporal:
+    publishingFrequency: Continuous
+    startDate: 2020-01-01
+    # No endDate for an ongoing dataset: HDRUK allows "CONTINUOUS", but the Gateway's
+    # translation (TRASER, to GWDM 2.2) rejects it.
+    timeLag: 2-4 weeks
+
+accessibility:
+  access:
+    accessRights: https://health-informatics-uon.github.io/FAIRdata4Research/
+    accessServiceCategory: TRE/SDE
+    jurisdiction: [GB-ENG]
+    dataController: Nottingham University Hospitals NHS Trust
+  formatAndStandards:
+    vocabularyEncodingScheme: [NHS NATIONAL CODES]
+    conformsTo: [NHS DATA DICTIONARY]
+    language: [en]
+    format: [CSV]
+
+observations: []
