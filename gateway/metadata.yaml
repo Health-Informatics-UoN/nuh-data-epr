@@ -69,4 +69,16 @@ accessibility:
     language: [en]
     format: [CSV]
 
+# Links to other datasets on the Gateway. The Gateway matches each entry by url (the
+# dataset ID at the end), then pid, then title. Links show on this dataset's page only:
+# the other dataset must list this one to show the link on its page too.
+enrichmentAndLinkage:
+  linkableDatasets:
+    - title: NUH Systemic Anti-Cancer Therapy Dataset (SACT)
+      pid: 7327f7cd-1976-459f-983b-90e328aa22bb
+      url: https://healthdatagateway.org/en/dataset/2095
+    - title: NUH Cancer Outcomes and Services Dataset (COSD)
+      pid: ed079495-ec79-4ca7-9512-08e0a6f53ead
+      url: https://healthdatagateway.org/en/dataset/2100
+
 observations: []
