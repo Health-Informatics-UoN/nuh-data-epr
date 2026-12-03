@@ -48,8 +48,8 @@ provenance:
       - Secondary care - In-patients
       - Secondary care - Outpatients
     datasetType:
-      - name: Socioeconomic
-        subTypes: [Ethnicity, Marital status, Religion]
+      - name: Health and disease
+        subTypes: [Others]
   temporal:
     publishingFrequency: Continuous
     startDate: "2020-01-01"
