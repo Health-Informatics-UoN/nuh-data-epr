@@ -29,7 +29,10 @@ keywords:
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  epr: https://health-informatics-uon.github.io/nuh-data-epr/schema/
+  SNOMED: http://snomed.info/id/
+  ICD: http://id.who.int/icd/entity/
+  OPCS: https://datadictionary.nhs.uk/attributes/opcs_code/
+  NICIP: https://www.datadictionary.nhs.uk/nhs_business_definitions/nicip_code/
 
 default_prefix: epr
 default_range: string
@@ -125,7 +128,10 @@ slots:
       sql_type: "NVARCHAR(100)"
 
   core_pid_published_runid:
-    description: "pipeline meta data"
+    description: >-
+      pipeline meta data.
+
+      Publish Run ID.
     range: integer
     required: false
     annotations:
@@ -133,8 +139,14 @@ slots:
       sql_type: "INT"
 
   deceased:
-    description: "an integer code defining whether the participant is deceased"
-    range: integer
+    # will the value be 0 if the patient died out of the hospital?
+    description: >-
+      an integer code defining wether the participant is deceased
+
+      1 if the patient died in hospital
+
+      boolean 1 or 0
+    range: BitBoolean
     required: false
     annotations:
       sql_column: DECEASED
@@ -150,7 +162,10 @@ slots:
 
   sex_desc:
     description: >-
-      The sex of PATIENTS intended to use a WARD indicated in the WARD OPERATIONAL PLANS, with the addition of Home Leave.
+      Sex at birth.  Current values are Male, Female, Unknown and Indeterminate.
+
+      The sex of PATIENTS intended to use a WARD indicated in the WARD OPERATIONAL PLANS, with
+      the addition of Home Leave.
 
       https://www.datadictionary.nhs.uk/data_elements/sex_of_patients_code.html
     range: string
@@ -161,9 +176,15 @@ slots:
 
   sex:
     description: >-
-      The sex of PATIENTS intended to use a WARD indicated in the WARD OPERATIONAL PLANS, with the addition of Home Leave.
+      The code of the sex at birth.
 
-      https://www.datadictionary.nhs.uk/data_elements/sex_of_patients_code.html
+      The sex of PATIENTS intended to use a WARD indicated in the WARD OPERATIONAL PLANS, with
+      the addition of Home Leave.
+
+      - M = Male
+      - F = Female
+      - U = Unknown
+      - I = Indeterminate
     range: string
     required: false
     annotations:
@@ -172,7 +193,10 @@ slots:
 
   gender_identity_desc:
     description: >-
-      The gender identity of a PERSON as stated by the PERSON.
+      The current gender identity of a PERSON as stated by the PERSON.
+
+      Current gender identity.  Values are Unknown, Male, Female, Non-binary, Other and Not
+      Disclosed. 
 
       https://www.datadictionary.nhs.uk/attributes/gender_identity_code.html
     range: string
@@ -183,18 +207,34 @@ slots:
 
   gender_identity:
     description: >-
-      The gender identity of a PERSON as stated by the PERSON.
+      The current gender identity of a PERSON as stated by the PERSON.
 
-      https://www.datadictionary.nhs.uk/attributes/gender_identity_code.html
-    range: string
+      - U = Unknown
+      - M = Male
+      - F = Female
+      - NB = Non-binary
+      - O = Other
+      - ND = Not Specified
+
+    range: GenderIdentity
     required: false
     annotations:
       sql_column: GENDER_IDENTITY
       sql_type: "NVARCHAR(6)"
 
   admin_gender:
-    description: "a code detailing the patient's gender from an administrative perspective"
-    range: string
+    description: >-
+      a code detailing the patient's gender from and administrative perspective
+
+      Gender systems that use a single field to communicate gender. Current values are Male,
+      Female, Unknown and Indeterminate.
+
+      - M = Male
+      - F = Female
+      - U = Unknown
+      - I = Indeterminate
+
+    range: AdminGender
     required: false
     annotations:
       sql_column: ADMIN_GENDER
@@ -213,8 +253,28 @@ slots:
   ethnicity:
     description: >-
       The ethnicity of a PERSON, as specified by the PERSON.
-      
-    range: string
+
+      The code of the patient's ethnicity
+
+      - A = White - British
+      - B = White - Irish
+      - C = White - Any other White background
+      - D = Mixed - White and Black Caribbean
+      - E = Mixed - White and Black African
+      - F = Mixed - White and Asian
+      - G = Mixed - Any other mixed background
+      - H = Asian or Asian British - Indian
+      - J = Asian or Asian British - Pakistani
+      - K = Asian or Asian British - Bangladeshi
+      - L = Asian or Asian British - Any other Asian background
+      - M = Black or Black British - Caribbean
+      - N = Black or Black British - African
+      - P = Black or Black British - Any other Black background
+      - R = Other Ethnic Groups - Chinese
+      - S = Other Ethnic Groups - Any other ethnic group
+      - Z = Not stated
+
+    range: EthnicityCode
     required: false
     annotations:
       sql_column: ETHNICITY
@@ -224,7 +284,6 @@ slots:
     description: >-
       An indicator to identify the legal marital status of a PERSON.
 
-      https://www.datadictionary.nhs.uk/data_elements/person_marital_status.html
     range: string
     required: false
     annotations:
@@ -233,10 +292,9 @@ slots:
 
   marital_status:
     description: >-
-      An indicator to identify the legal marital status of a PERSON.
+      The code of the patient's marital status
 
-      https://www.datadictionary.nhs.uk/data_elements/person_marital_status.html
-    range: string
+    range: MaritalCode
     required: false
     annotations:
       sql_column: MARITAL_STATUS
@@ -244,9 +302,8 @@ slots:
 
   religion_desc:
     description: >-
-      The RELIGIOUS OR OTHER BELIEF SYSTEM AFFILIATION  of a PERSON , as specified by a PERSON .
+      The RELIGIOUS OR OTHER BELIEF SYSTEM AFFILIATION  of a PERSON, as specified by a PERSON.
 
-      https://archive.datadictionary.nhs.uk/DD%20Release%20May%202024/attributes/religious_or_other_belief_system_affiliation_code.html
     range: string
     required: false
     annotations:
@@ -255,10 +312,9 @@ slots:
 
   religion:
     description: >-
-      The RELIGIOUS OR OTHER BELIEF SYSTEM AFFILIATION  of a PERSON , as specified by a PERSON .
-      
-      https://archive.datadictionary.nhs.uk/DD%20Release%20May%202024/attributes/religious_or_other_belief_system_affiliation_code.html
-    range: string
+      The RELIGIOUS OR OTHER BELIEF SYSTEM AFFILIATION  of a PERSON, as specified by a PERSON.
+
+    range: ReligiousCode
     required: false
     annotations:
       sql_column: RELIGION
@@ -271,3 +327,454 @@ slots:
     annotations:
       sql_column: NATIONALITY
       sql_type: "NVARCHAR(50)"
+
+enums:
+  AdminGender:
+    description: a code detailing the patient's gender from and administrative perspective
+    permissible_values:
+      "M":
+        description: Male
+      "F":
+        description: Female
+      "U":
+        description: Unknown
+      "I":
+        description: Indeterminate
+
+  BitBoolean:
+    description: A boolean value stored as a 0 or 1.
+    permissible_values:
+      "1":
+        description: Indicates "true"
+      "0":
+        description: Indicates "false"
+
+  EthnicityCode:
+    description: The ethnicity of a PERSON, as specified by the PERSON.
+    permissible_values:
+      "A":
+        description: White - British
+      "B":
+        description: White - Irish
+      "C":
+        description: White - Any other White background
+      "D":
+        description: Mixed - White and Black Caribbean
+      "E":
+        description: Mixed - White and Black African
+      "F":
+        description: Mixed - White and Asian
+      "G":
+        description: Mixed - Any other mixed background
+      "H":
+        description: Asian or Asian British - Indian
+      "J":
+        description: Asian or Asian British - Pakistani
+      "K":
+        description: Asian or Asian British - Bangladeshi
+      "L":
+        description: Asian or Asian British - Any other Asian background
+      "M":
+        description: Black or Black British - Caribbean
+      "N":
+        description: Black or Black British - African
+      "P":
+        description: Black or Black British - Any other Black background
+      "R":
+        description: Other Ethnic Groups - Chinese
+      "S":
+        description: Other Ethnic Groups - Any other ethnic group
+      "Z":
+        description: Not stated
+
+  GenderIdentity:
+    description: The current gender identity of a PERSON as stated by the PERSON.
+    permissible_values:
+      "U":
+        description: Unknown
+      "M":
+        description: Male
+      "F":
+        description: Female
+      "NB":
+        description: Non-binary
+      "O":
+        description: Other
+      "ND":
+        description: Not Specified
+
+  MaritalCode:
+    description: The code of the patient's marital status
+    permissible_values:
+      "P":
+        description: Separated
+      "D":
+        description: Divorced/Dissolved Civil Partnership
+      "M":
+        description: Married
+      "S":
+        description: Single
+      "U":
+        description: Unknown
+      "W":
+        description: Widowed/Surviving Civil Partner
+      "N":
+        description: Not Disclosed
+
+  ReligiousCode:
+    description: The RELIGIOUS OR OTHER BELIEF SYSTEM AFFILIATION  of a PERSON, as specified by a PERSON.
+    permissible_values:
+      "A1":
+        description: Baha'i
+      "B":
+        description: Buddhist
+      "B1":
+        description: Buddhist
+      "B2":
+        description: Mahayana Buddhist
+      "B3":
+        description: New Kadampa Tradition Buddhist
+      "B4":
+        description: Nichiren Buddhist
+      "B5":
+        description: Pure Land Buddhist
+      "B6":
+        description: Theravada Buddhist
+      "B7":
+        description: Tibetan Buddhist
+      "B8":
+        description: Zen Buddhist
+      "C":
+        description: Christian
+      "C1":
+        description: Christian
+      "C2":
+        description: Amish
+      "C3":
+        description: Anabaptist
+      "C4":
+        description: Anglican
+      "C5":
+        description: Apostolic Pentecostalist
+      "C6":
+        description: Armenian Catholic
+      "C7":
+        description: Armenian Orthodox
+      "C8":
+        description: Baptist
+      "C9":
+        description: Brethren
+      "C10":
+        description: Bulgarian Orthodox
+      "C11":
+        description: Calvinist
+      "C12":
+        description: Catholic: Not Roman Catholic
+      "C13":
+        description: Celtic Christian
+      "C14":
+        description: Celtic Orthodox Christian
+      "C15":
+        description: Chinese Evangelical Christian
+      "C16":
+        description: Christadelphian
+      "C17":
+        description: Christian Existentialist
+      "C18":
+        description: Christian Humanist
+      "C19":
+        description: Christian Scientists
+      "C20":
+        description: Christian Spiritualist
+      "C21":
+        description: Church in Wales
+      "C22":
+        description: Church of England
+      "C23":
+        description: Church of God of Prophecy
+      "C24":
+        description: Church of Ireland
+      "C25":
+        description: Church of Scotland
+      "C26":
+        description: Congregationalist
+      "C27":
+        description: Coptic Orthodox
+      "C28":
+        description: Eastern Catholic
+      "C29":
+        description: Eastern Orthodox
+      "C30":
+        description: Elim Pentecostalist
+      "C31":
+        description: Ethiopian Orthodox
+      "C32":
+        description: Evangelical Christian
+      "C33":
+        description: Exclusive Brethren
+      "C34":
+        description: Free Church
+      "C35":
+        description: Free Church of Scotland
+      "C36":
+        description: Free Evangelical Presbyterian
+      "C37":
+        description: Free Methodist
+      "C38":
+        description: Free Presbyterian
+      "C39":
+        description: French Protestant
+      "C40":
+        description: Greek Catholic
+      "C41":
+        description: Greek Orthodox
+      "C42":
+        description: Independent Methodist
+      "C43":
+        description: Indian Orthodox
+      "C44":
+        description: Jehovah's Witness
+      "C45":
+        description: Judaic Christian
+      "C46":
+        description: Lutheran
+      "C47":
+        description: Mennonite
+      "C48":
+        description: Messianic Jew
+      "C49":
+        description: Methodist
+      "C50":
+        description: Moravian
+      "C51":
+        description: Mormon
+      "C52":
+        description: Nazarene Church (Nazarene)
+      "C53":
+        description: New Testament Pentacostalist
+      "C54":
+        description: Nonconformist
+      "C55":
+        description: Old Catholic
+      "C56":
+        description: Open Brethren
+      "C57":
+        description: Orthodox Christian
+      "C58":
+        description: Pentecostalist (Pentacostal Christian)
+      "C59":
+        description: Presbyterian
+      "C60":
+        description: Protestant
+      "C61":
+        description: Plymouth Brethren
+      "C62":
+        description: Quaker
+      "C63":
+        description: Rastafari
+      "C64":
+        description: Reformed Christian
+      "C65":
+        description: Reformed Presbyterian
+      "C66":
+        description: Reformed Protestant
+      "C67":
+        description: Roman Catholic
+      "C68":
+        description: Romanian Orthodox
+      "C69":
+        description: Russian Orthodox
+      "C70":
+        description: Salvation Army Member
+      "C71":
+        description: Scottish Episcopalian
+      "C72":
+        description: Serbian Orthodox
+      "C73":
+        description: Seventh Day Adventist
+      "C74":
+        description: Syrian Orthodox
+      "C75":
+        description: Ukrainian Catholic
+      "C76":
+        description: Ukrainian Orthodox
+      "C77":
+        description: Uniate Catholic
+      "C78":
+        description: Unitarian
+      "C79":
+        description: United Reform
+      "C80":
+        description: Zwinglian
+      "D":
+        description: Hindu
+      "D1":
+        description: Hindu
+      "D2":
+        description: Advaitin Hindu
+      "D3":
+        description: Arya Samaj Hindu
+      "D4":
+        description: Shakti Hindu
+      "D5":
+        description: Shiva Hindu
+      "D6":
+        description: Vaishnava Hindu (Hare Krishna)
+      "E":
+        description: Jain
+      "E1":
+        description: Jain
+      "F":
+        description: Jewish
+      "F1":
+        description: Jewish
+      "F2":
+        description: Ashkenazi Jew
+      "F3":
+        description: Haredi Jew
+      "F4":
+        description: Hasidic Jew
+      "F5":
+        description: Liberal Jew
+      "F6":
+        description: Masorti Jew
+      "F7":
+        description: Orthodox Jew
+      "F8":
+        description: Reform Jew
+      "G":
+        description: Muslim
+      "G1":
+        description: Muslim
+      "G2":
+        description: Ahmadi
+      "G3":
+        description: Druze
+      "G4":
+        description: Ismaili Muslim
+      "G5":
+        description: Shi'ite Muslim
+      "G6":
+        description: Sunni Muslim
+      "H":
+        description: Pagan
+      "H1":
+        description: Pagan
+      "H2":
+        description: Asatruar
+      "H3":
+        description: Celtic Pagan
+      "H4":
+        description: Druid
+      "H5":
+        description: Goddess
+      "H6":
+        description: Heathen
+      "H7":
+        description: Occultist
+      "H8":
+        description: Shaman
+      "H9":
+        description: Wiccan
+      "I":
+        description: Sikh
+      "I1":
+        description: Sikh
+      "J":
+        description: Zoroastrian
+      "J1":
+        description: Zoroastrian
+      "K":
+        description: Other
+      "K1":
+        description: Agnostic
+      "K2":
+        description: Ancestral Worship
+      "K3":
+        description: Animist
+      "K4":
+        description: Anthroposophist
+      "K5":
+        description: Black Magic
+      "K6":
+        description: Brahma Kumari
+      "K7":
+        description: British Israelite
+      "K8":
+        description: Chondogyo
+      "K9":
+        description: Confucianist
+      "K10":
+        description: Deist
+      "K11":
+        description: Humanist
+      "K12":
+        description: Infinite Way
+      "K13":
+        description: Kabbalist
+      "K14":
+        description: Lightworker
+      "K15":
+        description: New Age Practitioner
+      "K16":
+        description: Native American Religion
+      "K17":
+        description: Pantheist
+      "K18":
+        description: Peyotist
+      "K19":
+        description: Radha Soami (Sant Mat)
+      "K20":
+        description: Religion (Other Not Listed)
+      "K21":
+        description: Santeri
+      "K22":
+        description: Satanist
+      "K23":
+        description: Scientologist
+      "K24":
+        description: Secularist
+      "K25":
+        description: Shumei
+      "K26":
+        description: Shinto
+      "K27":
+        description: Spiritualist
+      "K28":
+        description: Swedenborgian (Neo-Christian)
+      "K29":
+        description: Taoist
+      "K30":
+        description: Unitarian-Universalist
+      "K31":
+        description: Universalist
+      "K32":
+        description: Vodun
+      "K33":
+        description: Yoruba
+      "L":
+        description: None
+      "L1":
+        description: Atheist
+      "L2":
+        description: Not Religious
+      "M":
+        description: Declines to Disclose
+      "M1":
+        description: Religion not given":
+        description: PATIENT refused
+      "N":
+        description: Unknown
+      "N1":
+        description: PATIENT Religion Unknown"
+
+  SexAssignment:
+    description: The code of the sex at birth.
+      "M":
+        description: Male
+      "F":
+        description: Female
+      "U":
+        description: Unknown
+      "I":
+        description: Indeterminate
