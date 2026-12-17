@@ -469,7 +469,7 @@ enums:
       "C11":
         description: Calvinist
       "C12":
-        description: Catholic: Not Roman Catholic
+        description: "Catholic: Not Roman Catholic"
       "C13":
         description: Celtic Christian
       "C14":
@@ -761,15 +761,15 @@ enums:
       "M":
         description: Declines to Disclose
       "M1":
-        description: Religion not given":
-        description: PATIENT refused
+        description: "Religion not given - PATIENT refused"
       "N":
         description: Unknown
       "N1":
-        description: PATIENT Religion Unknown"
+        description: PATIENT Religion Unknown
 
   SexAssignment:
     description: The code of the sex at birth.
+    permissible_values:
       "M":
         description: Male
       "F":
