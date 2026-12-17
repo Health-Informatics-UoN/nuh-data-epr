@@ -29,6 +29,7 @@ keywords:
 
 prefixes:
   linkml: https://w3id.org/linkml/
+  epr: https://health-informatics-uon.github.io/nuh-data-epr/schema/
 
 default_prefix: epr
 default_range: string
