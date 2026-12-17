@@ -89,7 +89,6 @@ classes:
 # Slots are shared across tables. Reuse a slot (for example pseudo_nhs_number or
 # etl_id) in a new table when the column means the same thing.
 slots:
-
   etl_id:
     description: "Internal identifier for the ETL batch run that loaded this record."
     range: integer
@@ -107,19 +106,111 @@ slots:
       sql_type: "DATETIME"
 
   ndo_run_date:
-    description: description: Date the National Data Opt-out (NDO) filter was applied to this record.
+    description: Date the National Data Opt-out (NDO) filter was applied to this record.
     range: date
     required: false
     annotations:
       sql_column: NDO_RUN_DATE
       sql_type: DATE
-  
+
+  procedure:
+    description: >-
+      Procedure Code
+
+      i.e. Y981/16332841000119106
+    range: string
+    required: false
+    annotations:
+      sql_column: PROCEDURE
+      sql_type: NVARCHAR(32)
+
+  procedure_order:
+    description: >-
+      Procedure Sorting Order
+    range: int
+    required: false
+    annotations:
+      sql_column: PROCEDURE_ORDER
+      sql_type: INT
+
+  procedure_coding_type:
+    description: >-
+      Procedure Coding type
+
+      OPCS4/SNOMED
+    range: OPCS4SnomedCode
+    required: false
+    annotations:
+      sql_column: PROCEDURE_CODING_TYPE
+      sql_type: NVARCHAR(32)
+
+  procedure_desc:
+    description: >-
+      Procedure Description
+
+      i.e. Radiology of one body area (or < 20 minutes)
+    range: string
+    required: false
+    annotations:
+      sql_column: procedure_desc
+      sql_type: NVARCHAR(MAX)
+
+  pseudo_coding_id:
+    description: >-
+      Consultant Episode ID
+      (pseudonymised)
+      Hexadecimal (base-16) number
+    range: base64Binary
+    required: false
+    annotations:
+      sql_column: PSEUDO_CODING_ID
+      sql_type: "VARBINARY(100)"
+
+  pseudo_con_episode_id:
+    description: >-
+      Consultant Episode ID
+      (pseudonymised)
+      Hexadecimal (base-16) number
+    range: base64Binary
+    required: false
+    annotations:
+      sql_column: PSEUDO_CON_EPISODE_ID
+      sql_type: "VARBINARY(100)"
+      sensitivity: pseudonymised
+
   pseudo_episode_id:
+    description: >-
+      Episode ID (pseudonymised)
+      Hexadecimal (base-16) number
+    range: base64Binary
+    required: false
+    annotations:
+      sql_column: PSEUDO_EPISODE_ID
+      sql_type: "VARBINARY(100)"
+      sensitivity: pseudonymised
 
+  pseudo_procedure_id:
+    description: >-
+      Procedure ID 
+      (pseudonymised)
+      Hexadecimal (base-16) number
+    range: base64Binary
+    required: false
+    annotations:
+      sql_column: PSEUDO_PROCEDURE_ID
+      sql_type: "VARBINARY(100)"
 
-PSEUDO_EPISODE_ID	"Episode ID 
-(pseudonymised)"	Hexadecimal (base-16) number	varbinary(100)
-
+  pseudo_visit_arc_id:
+    description: >-
+      Visit Archive ID
+      (pseudonymised)
+      Hexadecimal (base-16) number
+    range: base64Binary
+    required: false
+    annotations:
+      sql_column: PSEUDO_VISIT_ARC_ID
+      sql_type: "VARBINARY(100)"
+      sensitivity: pseudonymised
 
   pseudo_nhs_number:
     description: >-
@@ -132,9 +223,6 @@ PSEUDO_EPISODE_ID	"Episode ID
       sql_column: PSEUDO_NHS_NUMBER
       sql_type: "VARBINARY(100)"
       sensitivity: pseudonymised
-
-
-
 
   dob_first_of_month:
     description: "First of month proxy date of birth."
@@ -243,7 +331,7 @@ PSEUDO_EPISODE_ID	"Episode ID
   ethnicity:
     description: >-
       The ethnicity of a PERSON, as specified by the PERSON.
-      
+
     range: string
     required: false
     annotations:
@@ -286,7 +374,7 @@ PSEUDO_EPISODE_ID	"Episode ID
   religion:
     description: >-
       The RELIGIOUS OR OTHER BELIEF SYSTEM AFFILIATION  of a PERSON , as specified by a PERSON .
-      
+
       https://archive.datadictionary.nhs.uk/DD%20Release%20May%202024/attributes/religious_or_other_belief_system_affiliation_code.html
     range: string
     required: false
@@ -301,3 +389,13 @@ PSEUDO_EPISODE_ID	"Episode ID
     annotations:
       sql_column: NATIONALITY
       sql_type: "NVARCHAR(50)"
+
+enums:
+  OPCS4SnomedCode:
+    description: >-
+      a code detailing wether the OPCS4 or Snomed vocabulary is used
+    permissible_values:
+      OPCS4:
+        description: OPCS4 procedure code
+      Snomed:
+        description: SNOMED CT code
