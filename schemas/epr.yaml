@@ -66,10 +66,30 @@ classes:
       - religion_desc
       - nationality
       - llsoa
+  CoreProcedures:
+    description: >-
+      Pseudonymised patient demographic data (sex, DOB, ethnicity, LLSOA, etc.) for linkage with clinical datasets.
+    tree_root: true
+    slots:
+      - etl_id
+      - etl_date
+      - core_pid_published_runid
+      - ndo_run_date
+      - pseudo_nhs_number
+      - pseudo_episode_id
+      - pseudo_visit_arc_id
+      - pseudo_con_episode_id
+      - pseudo_coding_id
+      - pseudo_procedure_id
+      - procedure_order
+      - procedure
+      - procedure_coding_type
+      - procedure_desc
 
 # Slots are shared across tables. Reuse a slot (for example pseudo_nhs_number or
 # etl_id) in a new table when the column means the same thing.
 slots:
+
   etl_id:
     description: "Internal identifier for the ETL batch run that loaded this record."
     range: integer
@@ -87,12 +107,19 @@ slots:
       sql_type: "DATETIME"
 
   ndo_run_date:
-    description: ""
+    description: description: Date the National Data Opt-out (NDO) filter was applied to this record.
     range: date
     required: false
     annotations:
       sql_column: NDO_RUN_DATE
       sql_type: DATE
+  
+  pseudo_episode_id:
+
+
+PSEUDO_EPISODE_ID	"Episode ID 
+(pseudonymised)"	Hexadecimal (base-16) number	varbinary(100)
+
 
   pseudo_nhs_number:
     description: >-
@@ -105,6 +132,9 @@ slots:
       sql_column: PSEUDO_NHS_NUMBER
       sql_type: "VARBINARY(100)"
       sensitivity: pseudonymised
+
+
+
 
   dob_first_of_month:
     description: "First of month proxy date of birth."
