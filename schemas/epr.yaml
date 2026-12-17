@@ -29,10 +29,6 @@ keywords:
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  SNOMED: http://snomed.info/id/
-  ICD: http://id.who.int/icd/entity/
-  OPCS: https://datadictionary.nhs.uk/attributes/opcs_code/
-  NICIP: https://www.datadictionary.nhs.uk/nhs_business_definitions/nicip_code/
 
 default_prefix: epr
 default_range: string
@@ -90,7 +86,7 @@ slots:
       sql_type: "DATETIME"
 
   ndo_run_date:
-    description: ""
+    description: Date the National Data Opt-out (NDO) filter was applied to this record.
     range: date
     required: false
     annotations:
