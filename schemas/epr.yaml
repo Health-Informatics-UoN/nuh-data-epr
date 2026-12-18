@@ -401,7 +401,7 @@ slots:
 enums:
   OPCS4SnomedCode:
     description: >-
-      a code detailing wether the OPCS4 or Snomed vocabulary is used
+      A code detailing whether the OPCS4 or Snomed vocabulary is used
     permissible_values:
       OPCS4:
         description: OPCS4 procedure code
