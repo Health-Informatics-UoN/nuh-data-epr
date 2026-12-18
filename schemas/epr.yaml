@@ -136,11 +136,8 @@ slots:
       sql_type: "INT"
 
   deceased:
-    # will the value be 0 if the patient died out of the hospital?
     description: >-
       an integer code defining wether the participant is deceased
-
-      1 if the patient died in hospital
 
       boolean 1 or 0
     range: BitBoolean
@@ -173,16 +170,13 @@ slots:
 
   sex:
     description: >-
-      The code of the sex at birth.
-
-      The sex of PATIENTS intended to use a WARD indicated in the WARD OPERATIONAL PLANS, with
-      the addition of Home Leave.
+      The code of the sex assigned at birth.
 
       - M = Male
       - F = Female
       - U = Unknown
       - I = Indeterminate
-    range: string
+    range: SexAssignment
     required: false
     annotations:
       sql_column: SEX
