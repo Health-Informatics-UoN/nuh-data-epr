@@ -40,6 +40,112 @@ imports:
 # One class per table. Each table class has `tree_root: true`: the data dictionary
 # CSVs and the HDR UK Gateway metadata make one table from each tree_root class.
 classes:
+  CoreAppointments:
+    description: >-
+      Pseudonymised appointment data
+    tree_root: true
+    slots:
+      - etl_id
+      - etl_date
+      - core_pid_published_runid
+      - ndo_run_date
+      - pseudo_nhs_number
+      - pseudo_episode_id
+      - pseudo_main_appointment_id
+      - pseudo_appointment_id
+      - appt_start_time
+      - appt_end_time
+      - appt_completed_date
+      - appt_requested_date
+      - patient_arrive_time
+
+      # APPT_TYPE	Appointment Type Code	"1 = New appointment
+      # 2 = Follow up
+      # 3 = PIFU (Patient Initiated Follow-Up) appointment
+      # 4 = Pre-op assessment
+      # 5 = Other appointment
+      # 6 = Internal referral (IP)
+      # 7 = Internal referral (OP)
+      # 8 = External referral
+      # 9 = Procedure-related referral"	int
+
+      # APPT_TYPE_DESC	Appointment Type	i.e. NEW / FOLLOWUP / PREOP	nvarchar(128)
+
+      # CAMPUS	The site that the appointment takes place on	i.e. City / QMC / NTC / CDC / Ropewalk House / External	nvarchar(64)
+
+      # APPT_SERVICE	A textual description of the appointment service	i.e. Endocrinology Metabolic Bone Disorders eRS 5295080	nvarchar(max)
+
+      # SERVICE_PROVIDER	The code of the service that the appointment is booked for	i.e. T&O	nvarchar(8)
+
+      # SERVICE_PROVIDER_DESC	The name of the service that the appointment is booked for	i.e. Trauma & Orthopaedics	nvarchar(64)
+
+      # SPECIALTY	National Code of the specialty	i.e. 314	nvarchar(8)
+
+      # SPECIALTY_DESC	Specialty of the consultant episode	i.e. Rehabilitation	nvarchar(256)
+
+      # ATTENDANCE_STATUS	The attendance status for this appointment	"2 = Appointment cancelled by, or on behalf of, the patient
+      # 3 = Did not attend - no advance warning given
+      # 4 = Appointment cancelled or postponed by the Health Care Provider
+      # 5 = Attended on time or, if late, before the relevant care professional was ready to see the patient
+      # 6 = Arrived late, after the relevant care professional was ready to see the patient, but was seen
+      # 7 = Patient arrived late and could not be seen"	nvarchar(2)
+
+      # ATTENDANCE_STATUS_DESC	The name for the code	see above	nvarchar(256)
+
+      # DELIVERY	NHS Data Dictionary CDS 6.3 value CONSULTATION MECHANISM	"1 = Face-to-face
+      # 2 = Telephone
+      # 11 = Video Consultation
+      # 101 = Unattended"	int
+
+      # DELIVERY_DESC	NHS Data Dictionary CDS 6.3 value CONSULTATION MECHANISM	see above	nvarchar(128)
+
+      # INFECTION	Infection code associated with appointment	"1 = None
+      # 2 = Fever
+      # 3 = Diarrhoea or vomiting
+      # 4 = Both Diarrhoea or vomiting, and fever
+      # 5 = Not captured"	int
+
+      # INFECTION_DESC	Infection code associated with appointment	see above	nvarchar(128)
+
+      # TREATMENT_CATEGORY	An indication if the appointment was diagnostic or therapeutic	"1 = Diagnostic
+      # 2 = Therapeutic
+      # 3 = Surveillance
+      # 4 = Diagnostic +/- therapeutic"	int
+
+      # TREATMENT_CATEGORY_DESC	An indication if the appointment was diagnostic or therapeutic	see above	nvarchar(128)
+
+      # OUTCOME	The outcome set for the appointment, a reference to the ClinicOutcome configuration table	i.e. BFAP	nvarchar(8)
+
+      # OUTCOME_DESC	Name of the Clinic outcome	i.e. Book Further Appointment	nvarchar(64)
+
+      # PRIORITY	The priority of the appointment	"1 = Routine
+      # 2 = Urgent
+      # 3 = 2 Week Wait"	nvarchar(4)
+
+      # PRIORITY_DESC	Name for the Service Priority	see above	nvarchar(64)
+
+      # REASONABLE_OFFER	An indication of whether this appointment offered to the patient meets the NHS rules for a reasonable offer	boolean 1 or 0	int
+
+      # STATUS	An internal status value, (list valid values)	"0 = Created
+      # 2 = Booking in progress
+      # 3 = Appointment Booked
+      # 4 = Patient Arrived
+      # 5 = Did Not Attend
+      # 5 = DNA, outcome required
+      # 9 = Cancelled, outcome required
+      # 10 = Patient DNA
+      # 11 = Completed
+      # 12 = Cancelled
+      # 12 = Cancelled, deleted
+      # 12 = Cancelled by patient
+      # 12 = Cancelled on discharge
+      # 12 = Cancelled by provider
+      # 16 = Appointment Started
+      # 32 = Clinic complete, admin outcome required"	int
+
+      # STATUS_DESC	The status name associated with the value	see above	nvarchar(64)
+
+      # CLOSED	A boolean set to true to indicate all actions are complete or the appointment is cancelled	boolean 1 or 0	int
   CoreDemographics:
     description: >-
       Pseudonymised patient demographic data (sex, DOB, ethnicity, LLSOA, etc.) for linkage with clinical datasets.
@@ -67,15 +173,66 @@ classes:
       - nationality
       - llsoa
 
+types:
+  HexVarBinary100:
+    uri: xsd:string
+    base: str
+    pattern: "^0x([0-9a-fA-F]{2}){0,100}$"
+    description: "SQL Server-style hex string ('0x' + even number of hex digits), up to 100 bytes."
+
 # Slots are shared across tables. Reuse a slot (for example pseudo_nhs_number or
 # etl_id) in a new table when the column means the same thing.
 slots:
-  etl_id:
-    description: "Internal identifier for the ETL batch run that loaded this record."
+  appt_completed_date:
+    description: >-
+      Date that the appointment was completed in Nervecentre
+
+      YYYY-MM-DD HH:mm:ss.fff
+    range: datetime
+    required: false
+    annotations:
+      sql_column: APPT_COMPLETED_DATE
+      sql_type: DATETIME
+
+  appt_end_time:
+    description: >-
+      The date/time entered by the clinician of when the clinic finished
+
+      YYYY-MM-DD HH:mm:ss.fff
+    range: datetime
+    required: false
+    annotations:
+      sql_column: APPT_END_TIME
+      sql_type: DATETIME
+
+  appt_requested_date:
+    description: >-
+      Date that the appointment was entered into Nervecentre
+
+      YYYY-MM-DD HH:mm:ss.fff
+    range: datetime
+    required: false
+    annotations:
+      sql_column: APPT_REQUESTED_DATE
+      sql_type: DATETIME
+
+  appt_start_time:
+    description: >-
+      The date/time that the appointment was recorded as actually starting by the clinician
+
+      YYYY-MM-DD HH:mm:ss.fff
+    range: datetime
+    required: false
+    annotations:
+      sql_column: APPT_START_TIME
+      sql_type: DATETIME
+
+  core_pid_published_runid:
+    description: "pipeline meta data"
     range: integer
     required: false
     annotations:
-      sql_column: ETL_ID
+      sql_column: CORE_PID_PUBLISHED_RUNID
       sql_type: "INT"
 
   etl_date:
@@ -86,6 +243,14 @@ slots:
       sql_column: ETL_DATE
       sql_type: "DATETIME"
 
+  etl_id:
+    description: "Internal identifier for the ETL batch run that loaded this record."
+    range: integer
+    required: false
+    annotations:
+      sql_column: ETL_ID
+      sql_type: "INT"
+
   ndo_run_date:
     description: ""
     range: date
@@ -93,6 +258,46 @@ slots:
     annotations:
       sql_column: NDO_RUN_DATE
       sql_type: DATE
+
+  patient_arrive_time:
+    description: >-
+      The date/time that the patient was recorded as arrived at the clinic
+
+      YYYY-MM-DD HH:mm:ss.fff
+    range: datetime
+    required: false
+    annotations:
+      sql_column: PATIENT_ARRIVE_TIME
+      sql_type: DATETIME
+
+  pseudo_appointment_id:
+    description: >-
+      pseudonymised appointment ID
+    range: HexVarBinary100
+    required: false
+    annotations:
+      sql_column: PSEUDO_APPOINTMENT_ID
+      sql_type: "VARBINARY(100)"
+
+  pseudo_episode_id:
+    description: >-
+      pseudonymised Episode ID expressed as a base-16 hexadecimal number and stored in a
+      VARBINARY(100) column.
+    range: HexVarBinary100
+    required: false
+    annotations:
+      sql_column: PSEUDO_EPISODE_ID
+      sql_type: "VARBINARY(100)"
+
+  pseudo_main_appointment_id:
+    description: >-
+      pseudonymised main/parent appointment ID expressed as a base-16 hexadecimal number and
+      stored in a VARBINARY(100) column.
+    range: HexVarBinary100
+    required: false
+    annotations:
+      sql_column: PSEUDO_MAIN_APPOINTMENT_ID
+      sql_type: "VARBINARY(100)"
 
   pseudo_nhs_number:
     description: >-
@@ -123,14 +328,6 @@ slots:
     annotations:
       sql_column: LLSOA
       sql_type: "NVARCHAR(100)"
-
-  core_pid_published_runid:
-    description: "pipeline meta data"
-    range: integer
-    required: false
-    annotations:
-      sql_column: CORE_PID_PUBLISHED_RUNID
-      sql_type: "INT"
 
   deceased:
     description: "an integer code defining whether the participant is deceased"
@@ -213,7 +410,7 @@ slots:
   ethnicity:
     description: >-
       The ethnicity of a PERSON, as specified by the PERSON.
-      
+
     range: string
     required: false
     annotations:
@@ -256,7 +453,7 @@ slots:
   religion:
     description: >-
       The RELIGIOUS OR OTHER BELIEF SYSTEM AFFILIATION  of a PERSON , as specified by a PERSON .
-      
+
       https://archive.datadictionary.nhs.uk/DD%20Release%20May%202024/attributes/religious_or_other_belief_system_affiliation_code.html
     range: string
     required: false
