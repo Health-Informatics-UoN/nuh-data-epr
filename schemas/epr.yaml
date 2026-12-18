@@ -66,6 +66,32 @@ classes:
       - religion_desc
       - nationality
       - llsoa
+  CoreProcedures:
+    description: >-
+      Pseudonymised patient procedure data with Snomed or OPCS4 codes.
+    tree_root: true
+    slots:
+      - etl_id
+      - etl_date
+      - core_pid_published_runid
+      - ndo_run_date
+      - pseudo_nhs_number
+      - pseudo_episode_id
+      - pseudo_visit_arc_id
+      - pseudo_con_episode_id
+      - pseudo_coding_id
+      - pseudo_procedure_id
+      - procedure_order
+      - procedure
+      - procedure_coding_type
+      - procedure_desc
+
+types:
+  HexVarBinary100:
+    uri: xsd:string
+    base: str
+    pattern: "^0x([0-9a-fA-F]{2}){0,100}$"
+    description: "SQL Server-style hex string ('0x' + even number of hex digits), up to 100 bytes."
 
 # Slots are shared across tables. Reuse a slot (for example pseudo_nhs_number or
 # etl_id) in a new table when the column means the same thing.
@@ -87,12 +113,112 @@ slots:
       sql_type: "DATETIME"
 
   ndo_run_date:
-    description: ""
+    description: Date the National Data Opt-out (NDO) filter was applied to this record.
     range: date
     required: false
     annotations:
       sql_column: NDO_RUN_DATE
       sql_type: DATE
+
+  procedure:
+    description: >-
+      Procedure Code in OPCS4 or Snomed. The procedure_coding_type column indicates wether this
+      column uses the OPCS4 or Snomed vocabulary.
+
+      i.e. Y981/16332841000119106
+    range: string
+    required: false
+    annotations:
+      sql_column: PROCEDURE
+      sql_type: NVARCHAR(32)
+
+  procedure_order:
+    description: >-
+      Procedure Sorting Order
+    range: integer
+    required: false
+    annotations:
+      sql_column: PROCEDURE_ORDER
+      sql_type: INT
+
+  procedure_coding_type:
+    description: >-
+      Procedure Coding type
+
+      OPCS4/SNOMED
+    range: OPCS4SnomedCode
+    required: false
+    annotations:
+      sql_column: PROCEDURE_CODING_TYPE
+      sql_type: NVARCHAR(32)
+
+  procedure_desc:
+    description: >-
+      Procedure Description
+
+      i.e. Radiology of one body area (or < 20 minutes)
+    range: string
+    required: false
+    annotations:
+      sql_column: PROCEDURE_DESC
+      sql_type: NVARCHAR(MAX)
+
+  pseudo_coding_id:
+    description: >-
+      Clinical Coding ID
+      (pseudonymised)
+      Hexadecimal (base-16) number
+    range: HexVarBinary100
+    required: false
+    annotations:
+      sql_column: PSEUDO_CODING_ID
+      sql_type: "VARBINARY(100)"
+
+  pseudo_con_episode_id:
+    description: >-
+      Consultant Episode ID
+      (pseudonymised)
+      Hexadecimal (base-16) number
+    range: HexVarBinary100
+    required: false
+    annotations:
+      sql_column: PSEUDO_CON_EPISODE_ID
+      sql_type: "VARBINARY(100)"
+      sensitivity: pseudonymised
+
+  pseudo_episode_id:
+    description: >-
+      Episode ID (pseudonymised)
+      Hexadecimal (base-16) number
+    range: HexVarBinary100
+    required: false
+    annotations:
+      sql_column: PSEUDO_EPISODE_ID
+      sql_type: "VARBINARY(100)"
+      sensitivity: pseudonymised
+
+  pseudo_procedure_id:
+    description: >-
+      Procedure ID 
+      (pseudonymised)
+      Hexadecimal (base-16) number
+    range: HexVarBinary100
+    required: false
+    annotations:
+      sql_column: PSEUDO_PROCEDURE_ID
+      sql_type: "VARBINARY(100)"
+
+  pseudo_visit_arc_id:
+    description: >-
+      Visit Archive ID
+      (pseudonymised)
+      Hexadecimal (base-16) number
+    range: HexVarBinary100
+    required: false
+    annotations:
+      sql_column: PSEUDO_VISIT_ARC_ID
+      sql_type: "VARBINARY(100)"
+      sensitivity: pseudonymised
 
   pseudo_nhs_number:
     description: >-
@@ -213,7 +339,7 @@ slots:
   ethnicity:
     description: >-
       The ethnicity of a PERSON, as specified by the PERSON.
-      
+
     range: string
     required: false
     annotations:
@@ -256,7 +382,7 @@ slots:
   religion:
     description: >-
       The RELIGIOUS OR OTHER BELIEF SYSTEM AFFILIATION  of a PERSON , as specified by a PERSON .
-      
+
       https://archive.datadictionary.nhs.uk/DD%20Release%20May%202024/attributes/religious_or_other_belief_system_affiliation_code.html
     range: string
     required: false
@@ -271,3 +397,13 @@ slots:
     annotations:
       sql_column: NATIONALITY
       sql_type: "NVARCHAR(50)"
+
+enums:
+  OPCS4SnomedCode:
+    description: >-
+      A code detailing whether the OPCS4 or Snomed vocabulary is used
+    permissible_values:
+      OPCS4:
+        description: OPCS4 procedure code
+      Snomed:
+        description: SNOMED CT code
