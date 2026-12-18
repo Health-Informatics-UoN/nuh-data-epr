@@ -68,7 +68,7 @@ classes:
       - llsoa
   CoreProcedures:
     description: >-
-      Pseudonymised patient demographic data (sex, DOB, ethnicity, LLSOA, etc.) for linkage with clinical datasets.
+      Pseudonymised patient procedure data with Snomed or OPCS4 codes.
     tree_root: true
     slots:
       - etl_id
@@ -85,6 +85,13 @@ classes:
       - procedure
       - procedure_coding_type
       - procedure_desc
+
+types:
+  HexVarBinary100:
+    uri: xsd:string
+    base: str
+    pattern: "^0x([0-9a-fA-F]{2}){0,100}$"
+    description: "SQL Server-style hex string ('0x' + even number of hex digits), up to 100 bytes."
 
 # Slots are shared across tables. Reuse a slot (for example pseudo_nhs_number or
 # etl_id) in a new table when the column means the same thing.
@@ -115,7 +122,8 @@ slots:
 
   procedure:
     description: >-
-      Procedure Code
+      Procedure Code in OPCS4 or Snomed. The procedure_coding_type column indicates wether this
+      column uses the OPCS4 or Snomed vocabulary.
 
       i.e. Y981/16332841000119106
     range: string
@@ -127,7 +135,7 @@ slots:
   procedure_order:
     description: >-
       Procedure Sorting Order
-    range: int
+    range: integer
     required: false
     annotations:
       sql_column: PROCEDURE_ORDER
@@ -152,15 +160,15 @@ slots:
     range: string
     required: false
     annotations:
-      sql_column: procedure_desc
+      sql_column: PROCEDURE_DESC
       sql_type: NVARCHAR(MAX)
 
   pseudo_coding_id:
     description: >-
-      Consultant Episode ID
+      Clinical Coding ID
       (pseudonymised)
       Hexadecimal (base-16) number
-    range: base64Binary
+    range: HexVarBinary100
     required: false
     annotations:
       sql_column: PSEUDO_CODING_ID
@@ -171,7 +179,7 @@ slots:
       Consultant Episode ID
       (pseudonymised)
       Hexadecimal (base-16) number
-    range: base64Binary
+    range: HexVarBinary100
     required: false
     annotations:
       sql_column: PSEUDO_CON_EPISODE_ID
@@ -182,7 +190,7 @@ slots:
     description: >-
       Episode ID (pseudonymised)
       Hexadecimal (base-16) number
-    range: base64Binary
+    range: HexVarBinary100
     required: false
     annotations:
       sql_column: PSEUDO_EPISODE_ID
@@ -194,7 +202,7 @@ slots:
       Procedure ID 
       (pseudonymised)
       Hexadecimal (base-16) number
-    range: base64Binary
+    range: HexVarBinary100
     required: false
     annotations:
       sql_column: PSEUDO_PROCEDURE_ID
@@ -205,7 +213,7 @@ slots:
       Visit Archive ID
       (pseudonymised)
       Hexadecimal (base-16) number
-    range: base64Binary
+    range: HexVarBinary100
     required: false
     annotations:
       sql_column: PSEUDO_VISIT_ARC_ID
